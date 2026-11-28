@@ -1,8 +1,8 @@
 # Стенд интеграционных тестов
 
-PocketBase-реализации репозиториев и сервисов на настоящем PocketBase, внутри Angular-окружения (`TestBed`). Общие правила и устройство тестового PocketBase — в [testing.md](../../testing.md).
+PocketBase-реализации репозиториев и сервисов на настоящем PocketBase, внутри Angular-окружения (`TestBed`). Общие правила описаны в [testing.md](../../testing.md), запуск сервера — в [гайде тестового PocketBase](api-harness.md#общий-запуск-pocketbase).
 
-`pnpm test:integration` = `ng run pchelpcrm:test-integration`: отдельная цель builder'а `@angular/build:unit-test` в `angular.json`.
+`pnpm test:integration` сначала запускает [`pnpm test:lint`](config-tests.md) для проверки типов и конфигурации. Затем `ng run pchelpcrm:test-integration` запускает отдельную цель builder'а `@angular/build:unit-test` из `angular.json`.
 
 - `include: ["**/*.integration.spec.ts"]` в цели `test-integration`; у цели `test` (`pnpm test`) — `exclude` тех же файлов, поэтому unit-тесты не требуют PocketBase.
 - `watch: false` в цели: прогон завершается сам; слежение за файлами — разово `pnpm test:integration --watch`.

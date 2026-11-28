@@ -7,29 +7,18 @@
 | Документ                           | О чём                                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ |
 | [architecture.md](architecture.md) | общая схема, слои внутри фичи, DI, SSR и изоляция данных, nginx, UI-принципы               |
-| [data-model.md](data-model.md)     | коллекции PocketBase, поля, правила доступа, публичный маршрут                             |
+| [data-model.md](data-model.md)     | доменная модель CRM, схема PocketBase, правила доступа, публичный маршрут                  |
 | [testing.md](testing.md)           | уровни тестов, тестовый PocketBase, контрактные тесты, правила (стенды — в `guide/tests/`) |
 
 ## Руководство (`guide/`)
 
-Страницы появляются вместе с соответствующим кодом.
-
-| Страница                                                                 | О чём                                                                               |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `guide/project-structure.md`                                             | карта репозитория: `src/app`, `pocketbase/`, `tests/`, `scripts/`; где что искать   |
-| `guide/adding-a-feature.md`                                              | пошаговый пример добавления новой сущности от миграции до экрана (на примере меток) |
-| [guide/shared.md](guide/shared.md)                                       | общая инфраструктура: клиент PocketBase, доменные ошибки, общие UI-компоненты       |
-| [guide/tests/api-harness.md](guide/tests/api-harness.md)                 | стенд API-тестов: Vitest в Node, `global-setup`, проверка типов                     |
-| [guide/tests/integration-harness.md](guide/tests/integration-harness.md) | стенд интеграционных тестов: цель `test-integration` builder'а Angular              |
-| [guide/tests/e2e-harness.md](guide/tests/e2e-harness.md)                 | стенд e2e: Playwright, два `webServer`, фикстуры, axe                               |
-| [guide/tests/config-tests.md](guide/tests/config-tests.md)               | тесты конфигов: ESLint-границы, dev-прокси, Playwright                              |
-| `guide/auth.md`                                                          | вход, регистрация, сессия, cookie, guard'ы, работа с текущим пользователем          |
-| `guide/tags.md`                                                          | метки: репозиторий, диалог управления, компонент выбора                             |
-| `guide/clients.md`                                                       | клиенты: телефоны, поиск, форма, точки расширения карточки                          |
-| `guide/orders.md`                                                        | заявки: статусы, фильтры, форма, вложения                                           |
-| `guide/share.md`                                                         | публичная ссылка и публичная страница                                               |
-| `guide/ssr.md`                                                           | как устроен серверный рендер: cookie, TransferState, что можно и нельзя на сервере  |
-| `guide/ui.md`                                                            | дизайн-токены, темы, общие компоненты, правила доступности                          |
+| Страница                                                          | О чём                                                           |
+| ----------------------------------------------------------------- | --------------------------------------------------------------- |
+| [Общая инфраструктура](guide/shared.md)                           | Клиент PocketBase и доменные ошибки                             |
+| [Стенд API-тестов](guide/tests/api-harness.md)                    | Запуск временного PocketBase и тесты API через Vitest           |
+| [Стенд интеграционных тестов](guide/tests/integration-harness.md) | Проверка Angular-сервисов на тестовом PocketBase                |
+| [Стенд E2E](guide/tests/e2e-harness.md)                           | Серверы Playwright, фикстуры и проверка доступности через axe   |
+| [Тесты конфигурации](guide/tests/config-tests.md)                 | Проверка типов, правил ESLint, dev-прокси и настроек Playwright |
 
 ## Как писать страницу руководства
 

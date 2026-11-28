@@ -1,0 +1,43 @@
+# Project instructions
+
+## Before making changes
+
+Read the project documentation and follow its rules:
+
+- [README.md](README.md) for setup, commands, and repository layout.
+- [Architecture](docs/architecture.md) for feature boundaries, dependency injection, SSR, data isolation, routing, and UI.
+- [Data model](docs/data-model.md) for PocketBase collections and access rules.
+- [Testing](docs/testing.md) for TDD, test placement, and test environments.
+- The relevant feature guide, if one exists, in the [documentation index](docs/README.md).
+
+If a solution diverges from the architecture or data model, discuss the proposed change with the user before implementing it. Follow any explicit restrictions in the task. For changes to authentication, SSR, or the PocketBase client, check the [SSR isolation rules](docs/architecture.md#6-ssr-и-изоляция-данных-пользователей).
+
+## Working on the project
+
+- **Manual maintainability is mandatory.** Choose the simplest solution the maintainer can understand, review, debug, and modify by hand. Use familiar project patterns and straightforward control flow. Add abstractions or checks only when their benefit justifies ongoing maintenance.
+- Before finishing, run `pnpm lint` and all configured test suites listed in the README.
+- In the same change, update or create the affected feature guide using the template in [docs/README.md](docs/README.md). Add new guides to its index. Update the architecture, data model, or testing guide when the corresponding decisions change, and update the README for new commands, environment variables, or startup steps.
+- Keep deployment designs compatible with one Docker container running SSR and PocketBase. Do not introduce separate categories, sources, or a hardcoded list of user tags.
+
+## Code conventions
+
+- Keep routes, tests, and other feature-specific code within the feature. Keep one concept per file. Use kebab-case and group related files under the same base name, such as `order-list.ts`, `order-list.html`, and `order-list.spec.ts`. Omit `.component` and `.service` suffixes. Do not add a `core/` folder.
+- Keep TypeScript strict. Prefer inference when the type is clear and use `unknown` instead of `any` for unknown values.
+- Use standalone Angular components. Omit explicit `standalone: true` and `ChangeDetectionStrategy.OnPush`. Put host bindings and listeners in the decorator's `host` object. Use `NgOptimizedImage` for static images it supports.
+- Keep components focused. Use `input()` and `output()` for inputs and outputs, and `model()` for two-way bindings. Prefer inline templates when short and separate larger templates and styles into files. Use relative paths for those files. Import individual directives and pipes in place of `CommonModule`.
+- Use signals for local state, `computed()` for derived state, and `linkedSignal()` for state that follows reactive dependencies. Keep transformations pure and use `set` or `update`.
+- Keep templates simple. Use native control flow, class and style bindings, and the async pipe for observables. Keep global access and complex logic in TypeScript. Guard browser-only operations and use `DOCUMENT`, `isPlatformBrowser`, or `afterNextRender` as appropriate.
+- When an exception to Signal Forms is agreed, use Reactive Forms. Do not introduce template-driven forms.
+- Keep services focused on one responsibility. Use `inject()` for dependency injection and prefer `@Service` for new root singletons.
+- Lazy-load all feature routes, including internal ones. Declare each feature's routes in `<feature>.routes.ts`. Protect private routes with `authGuard`. Add SSR routes only at the user's explicit request.
+
+## UI workflow
+
+- Before visual frontend work, apply the `ui-ux-pro-max` and `frontend-design` skills. Follow project rules if a skill recommendation conflicts with them.
+- Use Playwright MCP for feedback from a real browser during UI development and to verify each visual change. Check snapshots, screenshots, console messages, and responsive sizes.
+
+## Git
+
+- Work in the current branch. The user creates branches for larger changes from a fresh `main`. Use `feat/<short-name>`, `fix/<short-name>`, or `release/<version>` as appropriate. `main` is the only long-lived branch.
+- Commit only when the user explicitly asks. Use Conventional Commits and commit on the current branch.
+- The user handles merges, rebases onto `main`, pushes, and branch deletion. This project uses a local workflow without pull requests.

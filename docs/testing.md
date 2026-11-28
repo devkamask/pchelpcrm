@@ -10,9 +10,10 @@
 | **Unit**              | доменные функции, компоненты и сервисы с фейками вместо PocketBase        | рядом с кодом, `src/**/*.spec.ts`             | `pnpm test`             |
 | **Integration**       | PocketBase-реализации репозиториев и сервисов на настоящем PocketBase     | рядом с кодом, `src/**/*.integration.spec.ts` | `pnpm test:integration` |
 | **E2E**               | пользовательские сценарии в браузере, SSR, доступность (axe)              | `tests/e2e/**/*.e2e.ts`                       | `pnpm e2e`              |
-| **E2E prod**          | сценарии на production-сборке, включая изоляцию данных при SSR            | `tests/e2e/` (проект `ssr-prod`)              | `pnpm e2e:prod`         |
 
-Команды появляются по мере того, как настраиваются соответствующие стенды. Устройство каждого стенда описано в `guide/tests/`:
+Каждая команда из таблицы сначала запускает `pnpm test:lint`. Этот шаг проверяет типы тестового кода и конфигурацию проекта.
+
+API-, интеграционные и E2E-тесты используют отдельный тестовый PocketBase. Данные разработки из `pocketbase/pb_data` им не нужны.
 
 - [Стенд API-тестов](guide/tests/api-harness.md)
 - [Стенд интеграционных тестов](guide/tests/integration-harness.md)
@@ -21,10 +22,11 @@
 
 ## Контрактные тесты репозиториев
 
-У каждого репозитория две реализации: PocketBase (`data/`) и фейк в памяти (`testing/`). Чтобы фейк не расходился с реальностью, поведение описывается **один раз**:
+Один набор контрактных тестов описывает поведение реализации на PocketBase (`data/`) и фейка в памяти (`testing/`).
+
+Ниже условный пример для будущего `TagRepository`.
 
 ```ts
-// tags/testing/tag-repository.contract.ts
 export function describeTagRepositoryContract(
     setup: () => Promise<{ repoA: TagRepository; repoB: TagRepository }>,
 ) {
@@ -36,28 +38,11 @@ export function describeTagRepositoryContract(
 }
 ```
 
-и вызывается дважды: в `in-memory-tag-repository.spec.ts` (быстро, в `pnpm test`) и в `pocketbase-tag-repository.integration.spec.ts` (на тестовом PocketBase, в `pnpm test:integration`).
-
-## Тестовый PocketBase
-
-`pnpm test:lint` запускает `tsc` с конфигом `tsconfig.node-scripts.json` для проверки `tests/support/serve-test-pocketbase.ts` и его импортов, включая `pocketbase-server.ts`. Флаг `erasableSyntaxOnly` запрещает TypeScript-конструкции, для которых требуется генерация JavaScript, а `verbatimModuleSyntax` требует помечать импорты типов через `import type`. Декораторы в обоих скриптах запрещает отдельное правило ESLint, поскольку Node.js исполняет эти файлы напрямую.
-
-API-, integration- и e2e-тесты работают с **отдельным временным экземпляром** PocketBase, а не с `pocketbase/pb_data`:
-
-1. Создаётся временная папка данных (в системной temp-папке).
-2. Создаётся суперпользователь (`pocketbase superuser upsert`) со сгенерированными email и паролем: инстанс одноразовый, поэтому `.env` тестам не нужен.
-3. Запускается `pocketbase serve` на свободном порту `127.0.0.1` (или на заданном: e2e — 8190) с `--dir <временная папка> --migrationsDir pocketbase/pb_migrations --hooksDir pocketbase/pb_hooks --automigrate=false`; миграции применяются при старте.
-4. Стенд сверяет идентификатор экземпляра по `GET /test-instance.txt`, затем проверяет `GET /api/health`. Подробности в [гайде API-стенда](guide/tests/api-harness.md).
-5. После прогона процесс останавливается, папка удаляется.
-
-Код запуска один на все уровни: `tests/support/pocketbase-server.ts` (`startPocketBase({ port? }): Promise<{ pid, url, dataDir, superuser, stop }>`).
-
-Стенд убирает за собой процесс и папку после успешного прогона, после падения (в том числе неудачного старта), по `SIGINT`/`SIGTERM` (Ctrl+C) и при выходе процесса. Предел: `SIGKILL` процесса-владельца перехватить нельзя — тогда PocketBase может продолжить работу, а папка `pchelpcrm-pb-*` остаться в temp.
+В этом примере один контракт можно вызвать из unit-теста `in-memory-tag-repository.spec.ts` с фейком и из интеграционного теста `pocketbase-tag-repository.integration.spec.ts` с тестовым PocketBase.
 
 ## Правила написания тестов
 
 - **Каждый тест создаёт своих пользователей** с уникальными email (`user-<случайная строка>@test.local`). Тесты не зависят друг от друга и от порядка, поэтому могут идти параллельно и не нуждаются в очистке.
-- Хелперы (`tests/support/`): `createUser()`, `asUser(user)`, `asGuest()`, `asSuperuser()` возвращают готовый экземпляр PocketBase SDK.
 - **Изоляцию проверяем всегда двумя пользователями**: A создаёт данные, B пытается их прочитать, найти через list/filter, изменить, удалить, сослаться на них. Плюс гость.
 - Тест проверяет поведение, а не реализацию: статус ответа, тело, состояние после операции (перечитать суперпользователем).
 - Unit-тесты компонентов используют фейки из `<feature>/testing/` и не обращаются к сети.
