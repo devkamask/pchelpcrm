@@ -15,7 +15,7 @@ If a solution diverges from the architecture or data model, discuss the proposed
 ## Working on the project
 
 - **Manual maintainability is mandatory.** Choose the simplest solution the maintainer can understand, review, debug, and modify by hand. Use familiar project patterns and straightforward control flow. Add abstractions or checks only when their benefit justifies ongoing maintenance.
-- Before finishing, run `pnpm lint` and all configured test suites listed in the README.
+- Run tests when the user asks. After significant changes to project code, suggest running the relevant tests and wait for the user's request. When the user asks for a commit, run `pnpm lint` and all configured test suites listed in the README before committing.
 - In the same change, update or create the affected feature guide using the template in [docs/README.md](docs/README.md). Add new guides to its index. Update the architecture, data model, or testing guide when the corresponding decisions change, and update the README for new commands, environment variables, or startup steps.
 - Keep deployment designs compatible with one Docker container running SSR and PocketBase. Do not introduce separate categories, sources, or a hardcoded list of user tags.
 
