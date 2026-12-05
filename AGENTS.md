@@ -19,6 +19,13 @@ If a solution diverges from the architecture or data model, discuss the proposed
 - In the same change, update or create the affected feature guide using the template in [docs/README.md](docs/README.md). Add new guides to its index. Update the architecture, data model, or testing guide when the corresponding decisions change, and update the README for new commands, environment variables, or startup steps.
 - Keep deployment designs compatible with one Docker container running SSR and PocketBase. Do not introduce separate categories, sources, or a hardcoded list of user tags.
 
+## Current task workflow
+
+- Keep the current task in `.work/task.md` and its implementation and acceptance checklist in `.work/TODO.md`. The root `.work/` directory is ignored by Git. When resuming work in a new session, read the current task, its clarifications, and the checklist if it exists.
+- Preserve the original task wording. Add agreed changes as clearly marked notes below the relevant points and record why the decision changed when that context matters for later tasks. Keep the checklist in sync with those decisions.
+- The current task is **in clarification** while `.work/TODO.md` is missing or has no checked items. It is **in progress** with accepted clarifications once the checklist has at least one checked item. Start implementation when the maintainer asks. Only the maintainer checks off items, after verifying the result.
+- After accepting the task, the maintainer moves `task.md` with its clarifications back to the task history, removes the local `TODO.md`, and puts the next task in `.work/task.md`.
+
 ## Code conventions
 
 - Keep routes, tests, and other feature-specific code within the feature. Keep one concept per file. Use kebab-case and group related files under the same base name, such as `order-list.ts`, `order-list.html`, and `order-list.spec.ts`. Omit `.component` and `.service` suffixes. Do not add a `core/` folder.
